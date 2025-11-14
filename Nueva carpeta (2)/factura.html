@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factura - Kiosco Don Pepe</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .factura {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .factura-header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 20px;
+        }
+
+        .empresa-info {
+            text-align: left;
+        }
+
+        .factura-tipo {
+            text-align: center;
+        }
+
+        .letra-factura {
+            font-size: 30px;
+            font-weight: bold;
+            border: 2px solid #000;
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            margin: 0 auto 10px;
+        }
+
+        .cliente-info {
+            text-align: right;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .items-table th, .items-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .items-table th {
+            background: #f8f9fa;
+        }
+
+        .totales {
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .actions {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            cursor: pointer;
+        }
+
+        .button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .button:hover {
+            background-color: #45a049;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal.open {
+            display: block;
+        }
+
+        .quickview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .quickview img {
+            max-width: 200px;
+        }
+
+        @media print {
+            .actions {
+                display: none;
+            }
+            body {
+                padding: 0;
+                background: white;
+            }
+            .factura {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="factura">
+        <div class="factura-header">
+            <div class="empresa-info">
+                <h2>KIOSCO DON PEPE</h2>
+                <p>CUIT: 30-12345678-9</p>
+                <p>Dirección: Av. Siempreviva 742</p>
+                <p>Tel: (011) 4567-8900</p>
+                <p>IVA Responsable Inscripto</p>
+            </div>
+            <div class="factura-tipo">
+                <div class="letra-factura">A</div>
+                <p>FACTURA</p>
+                <p>N° <span id="numero-factura"></span></p>
+                <p>Fecha: <span id="fecha-factura"></span></p>
+            </div>
+            <div class="cliente-info">
+                <h3>DATOS DEL CLIENTE</h3>
+                <p>Nombre: <span id="cliente-nombre"></span></p>
+                <p>Email: <span id="cliente-email"></span></p>
+                <p>Dirección: <span id="cliente-direccion"></span></p>
+            </div>
+        </div>
+
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>Cantidad</th>
+                    <th>Descripción</th>
+                    <th>Precio Unit.</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody id="items-factura">
+                <!-- Los items se insertarán aquí -->
+            </tbody>
+        </table>
+
+        <div class="totales">
+            <p>Subtotal: $<span id="subtotal"></span></p>
+            <p>IVA (21%): $<span id="iva"></span></p>
+            <p><strong>TOTAL: $<span id="total"></span></strong></p>
+        </div>
+
+        <div class="actions">
+            <button class="button" onclick="window.print()">Imprimir Factura</button>
+            <button class="button" onclick="window.location.href='index.html'">Volver al Inicio</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Recuperar datos del pedido
+            const orderData = JSON.parse(sessionStorage.getItem('orderData'));
+            
+            if (!orderData) {
+                alert('No hay datos de factura disponibles');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Mostrar datos del cliente
+            document.getElementById('cliente-nombre').textContent = orderData.clientName;
+            document.getElementById('cliente-email').textContent = orderData.email;
+            document.getElementById('cliente-direccion').textContent = orderData.address;
+            document.getElementById('numero-factura').textContent = orderData.numeroFactura;
+            document.getElementById('fecha-factura').textContent = orderData.fecha;
+
+            // Mostrar items
+            const itemsContainer = document.getElementById('items-factura');
+            let subtotal = 0;
+
+            orderData.items.forEach(item => {
+                const tr = document.createElement('tr');
+                const itemSubtotal = item.price * item.quantity;
+                subtotal += itemSubtotal;
+
+                tr.innerHTML = `
+                    <td>${item.quantity}</td>
+                    <td>${item.name}</td>
+                    <td>$${item.price.toFixed(2)}</td>
+                    <td>$${itemSubtotal.toFixed(2)}</td>
+                `;
+                itemsContainer.appendChild(tr);
+            });
+
+            // Calcular y mostrar totales
+            const iva = subtotal * 0.21;
+            const total = subtotal + iva;
+
+            document.getElementById('subtotal').textContent = subtotal.toFixed(2);
+            document.getElementById('iva').textContent = iva.toFixed(2);
+            document.getElementById('total').textContent = total.toFixed(2);
+        });
+    </script>
+</body>
+</html>

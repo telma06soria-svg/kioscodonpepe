@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - Kiosco Don Pepe</title>
+    <link rel="stylesheet" href="./css/styles.css">
+    <style>
+        :root {
+            --color-primary: #2c3e50;
+            --color-accent: #e74c3c;
+            --color-bg: #f8f9fa;
+            --shadow-soft: 0 4px 6px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        .productos-page {
+            background: var(--color-bg);
+            min-height: 100vh;
+        }
+
+        .productos-hero {
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero-text {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .products-toolbar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .category-pills {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            background: var(--color-bg);
+            color: var(--color-primary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .pill:hover, .pill.active {
+            background: var(--color-accent);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        #product-search {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #eee;
+            border-radius: 25px;
+            font-size: 1rem;
+        }
+
+        #sort-select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #eee;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+            padding: 1rem;
+        }
+
+        .producto-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition);
+        }
+
+        .producto-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+
+        .producto-imagen {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .producto-info {
+            padding: 1.5rem;
+        }
+
+        .producto-nombre {
+            font-size: 1.2rem;
+            color: var(--color-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .producto-precio {
+            font-size: 1.5rem;
+            color: var(--color-accent);
+            font-weight: bold;
+        }
+
+        .categoria h2 {
+            color: var(--color-primary);
+            font-size: 2rem;
+            margin: 2rem 0;
+            position: relative;
+            padding-left: 1rem;
+        }
+
+        .categoria h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--color-accent);
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .products-toolbar {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-pills {
+                overflow-x: auto;
+                padding-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="index.html" class="brand">KIOSCO <strong>DON PEPE</strong></a>
+            <nav class="main-nav">
+                <a href="index.html">Inicio</a>
+                <a href="productos.html" aria-current="page">Productos</a>
+                <a href="promociones.html">Promociones</a>
+                <a href="contacto.html">Contacto</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="productos-page">
+        <section class="productos-hero">
+            <div class="container hero-inner">
+                <div class="hero-text">
+                    <h1>Descubrí todo lo que tenemos</h1>
+                    <p>Snacks, bebidas, dulces y más — disponible al instante.</p>
+                </div>
+                <div class="hero-cta">
+                    <a class="button primary" href="index.html">Volver al inicio</a>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            <!-- Toolbar: búsqueda, categorías y orden -->
+            <div class="products-toolbar" role="region" aria-label="Filtros de productos">
+                <div class="toolbar-left">
+                    <input id="product-search" type="search" placeholder="Buscar producto (ej: coca, papas...)" aria-label="Buscar productos">
+                </div>
+                <div class="toolbar-center">
+                    <nav class="category-pills" aria-label="Categorías">
+                        <a class="pill active" href="#todos" data-cat="all">Todos</a>
+                        <a class="pill" href="#snacks" data-cat="snacks">Snacks</a>
+                        <a class="pill" href="#bebidas" data-cat="bebidas">Bebidas</a>
+                        <a class="pill" href="#dulces" data-cat="dulces">Dulces</a>
+                        <a class="pill" href="#otros" data-cat="otros">Otros</a>
+                    </nav>
+                </div>
+                <div class="toolbar-right">
+                    <label for="sort-select" class="visually-hidden">Ordenar</label>
+                    <select id="sort-select">
+                        <option value="default">Orden recomendado</option>
+                        <option value="price-asc">Precio: menor a mayor</option>
+                        <option value="price-desc">Precio: mayor a menor</option>
+                        <option value="name-asc">Nombre A–Z</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Secciones por categoría (main.js rellenará .productos-grid) -->
+            <section id="snacks" class="categoria">
+                <h2>Snacks</h2>
+                <div class="productos-grid" aria-live="polite"></div>
+            </section>
+
+            <section id="bebidas" class="categoria">
+                <h2>Bebidas</h2>
+                <div class="productos-grid" aria-live="polite"></div>
+            </section>
+
+            <section id="dulces" class="categoria">
+                <h2>Dulces</h2>
+                <div class="productos-grid" aria-live="polite"></div>
+            </section>
+
+            <section id="otros" class="categoria">
+                <h2>Otros</h2>
+                <div class="productos-grid" aria-live="polite"></div>
+            </section>
+        </div>
+    </main>
+
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>&copy; 2025 Kiosco Don Pepe</p>
+        </div>
+    </footer>
+
+    <script src="./js/main.js"></script>
+
+    <!-- Comportamiento simple: búsqueda, filtro por categoría, orden y vista rápida -->
+    <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const search = document.getElementById('product-search');
+    const sortSelect = document.getElementById('sort-select');
+    const pills = document.querySelectorAll('.category-pills .pill');
+    let modalEl = document.getElementById('product-modal');
+
+
+    if (!modalEl) {
+        console.warn('product-modal no encontrado. Creando nodo modal.');
+        modalEl = document.createElement('div');
+        modalEl.id = 'product-modal';
+        modalEl.className = 'modal';
+        document.body.appendChild(modalEl);
+    }
+    if (!modalEl.querySelector('.modal-content')) {
+        modalEl.innerHTML = `
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div class="modal-body"></div>
+            </div>
+        `;
+    }
+    const modalBody = modalEl.querySelector('.modal-body');
+    const spanClose = modalEl.querySelector('.close');
+    if (spanClose) spanClose.addEventListener('click', () => modalEl.classList.remove('open'));
+    modalEl.addEventListener('click', (ev) => { if (ev.target === modalEl) modalEl.classList.remove('open'); });
+
+    document.body.addEventListener('click', function (e) {
+        // ignorar clicks dentro del modal
+        if (e.target.closest('#product-modal')) return;
+        const card = e.target.closest('.producto-card');
+        if (!card) return;
+        e.preventDefault();
+        openQuickView(card);
+    });
+
+    function parsePrice(text) {
+        if (!text) return 0;
+        const n = String(text).replace(/[^\d.,-]/g,'').replace(',', '.');
+        return parseFloat(n) || 0;
+    }
+
+    function openQuickView(card) {
+        // seleccionar selectores posibles (.producto-nombre/.producto-precio o h3/.precio)
+        const nombre = card.querySelector('.producto-nombre')?.textContent
+                     || card.querySelector('h3')?.textContent
+                     || 'Producto';
+        const precioRaw = card.querySelector('.producto-precio')?.textContent
+                       || card.querySelector('.precio')?.textContent
+                       || '0';
+        const precio = String(precioRaw).replace('$','').trim();
+        const imagen = card.querySelector('img')?.src || '';
+
+        if (!modalEl || !modalBody) {
+            console.error('Modal o modalBody ausente, no se puede abrir quick view');
+            return;
+        }
+
+        modalBody.innerHTML = `
+            <div class="quickview">
+                <img src="${imagen}" alt="${nombre}" style="max-width:200px;">
+                <h3>${nombre}</h3>
+                <p class="precio">$${precio}</p>
+                <div style="margin-top:1rem;">
+                    <button class="button primary" id="btn-comprar-ahora">Comprar Ahora</button>
+                </div>
+            </div>
+        `;
+
+        const btn = modalBody.querySelector('#btn-comprar-ahora');
+        if (!btn) { console.error('Botón Comprar Ahora no encontrado'); return; }
+        // remover listeners previos si existieran
+        btn.replaceWith(btn.cloneNode(true));
+        const btnNuevo = modalBody.querySelector('#btn-comprar-ahora');
+        btnNuevo.addEventListener('click', () => {
+            console.log('click Comprar Ahora ->', nombre, precio);
+            comprarYFacturar(nombre, precio);
+        });
+
+        modalEl.classList.add('open');
+    }
+
+    // función pública para procesar y redirigir
+    window.comprarYFacturar = function (nombre, precio) {
+        console.log('comprarYFacturar llamado con:', nombre, precio);
+        const orderData = {
+            clientName: prompt('Ingrese su nombre:'),
+            email: prompt('Ingrese su email:') || '',
+            address: prompt('Ingrese su dirección:'),
+            fecha: new Date().toLocaleDateString(),
+            numeroFactura: 'A-' + Date.now(),
+            items: [{
+                name: nombre,
+                quantity: 1,
+                price: parsePrice(precio)
+            }]
+        };
+
+        if (!orderData.clientName || !orderData.address) {
+            alert('El nombre y la dirección son obligatorios');
+            return;
+        }
+
+        try {
+            sessionStorage.setItem('orderData', JSON.stringify(orderData));
+            console.log('orderData guardado', orderData);
+            modalEl.classList.remove('open');
+            // redirigir a factura
+            window.location.href = './factura.html';
+        } catch (err) {
+            console.error('Error guardando orderData:', err);
+            alert('Error al procesar el pedido.');
+        }
+    };
+});
+</script>
+</body>
+</html>

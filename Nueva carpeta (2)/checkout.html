@@ -1,0 +1,67 @@
+<!-- Modal / formulario (asegurate de usar estos IDs en tus inputs) -->
+<div id="checkoutModal" class="modal">
+  <div class="modal-content">
+    <h3>Finalizar compra</h3>
+    <p>Total del pedido: <span id="totalPedido">$0</span></p>
+
+    <form id="checkoutForm">
+      <input id="cliente-nombre" type="text" placeholder="Nombre completo" required />
+      <input id="cliente-email" type="email" placeholder="Email" />
+      <textarea id="cliente-direccion" placeholder="Dirección de envío" required></textarea>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-cancelar">Cancelar</button>
+        <button type="submit" id="btn-confirmar">Confirmar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Script: guarda orden y redirige a factura.html -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('checkoutForm');
+  
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    // Obtener datos del formulario
+    const clientData = {
+      clientName: document.getElementById('cliente-nombre').value || 'Consumidor Final',
+      email: document.getElementById('cliente-email').value || '',
+      address: document.getElementById('cliente-direccion').value || '',
+      items: [], // Aquí irán los productos del carrito
+      fecha: new Date().toLocaleDateString(),
+      numeroFactura: 'A-' + Math.random().toString().slice(2,10)
+    };
+
+    // Obtener items del carrito (asumiendo que están en localStorage)
+    try {
+      const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+      clientData.items = carrito.map(item => ({
+        name: item.nombre,
+        quantity: item.cantidad,
+        price: item.precio
+      }));
+    } catch (error) {
+      console.error('Error al leer el carrito:', error);
+      alert('Error al procesar el carrito');
+      return;
+    }
+
+    // Guardar datos para la factura
+    sessionStorage.setItem('orderData', JSON.stringify(clientData));
+
+    // Opcional: Limpiar carrito
+    localStorage.removeItem('carrito');
+
+    // Redirigir a la factura
+    window.location.href = 'factura.html';
+  });
+
+  // Botón cancelar
+  document.getElementById('btn-cancelar')?.addEventListener('click', () => {
+    document.getElementById('checkoutModal').style.display = 'none';
+  });
+});
+</script>

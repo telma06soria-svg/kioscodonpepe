@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promociones - Kiosco Don Pepe</title>
+    <link rel="stylesheet" href="./css/styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; /* Asegura que el body ocupe toda la altura de la ventana */
+        }
+        /* Header: evitar que quede por encima del contenido */
+        .site-header {
+            position: relative !important;
+            background: #fff;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+            z-index: 1000;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+        }
+        .brand {
+            font-size: 1.15rem;
+            color: #343a40;
+            text-decoration: none;
+        }
+        .main-nav a {
+            margin-left: 14px;
+            color: #343a40;
+            text-decoration: none;
+        }
+        .main-nav a:hover { text-decoration: underline; }
+        .promociones-page {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            flex: 1; /* Permite que el contenedor principal crezca y empuje el footer hacia abajo */
+        }
+        .promo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .promo-card {
+            background: #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+        .promo-card:hover {
+            transform: scale(1.05);
+        }
+        .promo-fecha, .promo-precio {
+            font-weight: bold;
+        }
+        .site-footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="index.html" class="brand">KIOSCO <strong>DON PEPE</strong></a>
+            <nav class="main-nav">
+                <a href="index.html">Inicio</a>
+                <a href="productos.html">Productos</a>
+                <a href="promociones.html">Promociones</a>
+                <a href="contacto.html">Contacto</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="promociones-page">
+        <div class="container">
+            <h1>Promociones Actuales</h1>
+            
+            <div class="promo-grid">
+                <div class="promo-card" id="promo1">
+                    <h3>2x1 en Gaseosas</h3>
+                    <p>Los fines de semana llévate dos gaseosas al precio de una.</p>
+                    <p class="promo-fecha">Válido: Sábados y Domingos</p>
+                </div>
+
+                <div class="promo-card" id="promo2">
+                    <h3>Combo Merienda</h3>
+                    <p>Galletitas + Jugo</p>
+                    <p class="promo-precio">$1.500</p>
+                    <p class="promo-fecha">Válido: Todos los días</p>
+                </div>
+
+                <div class="promo-card" id="promo3">
+                    <h3>Descuento Estudiantes</h3>
+                    <p>15% off presentando carnet.</p>
+                    <p class="promo-fecha">Válido: Lunes a Viernes</p>
+                </div>
+
+                <div class="promo-card" id="promo4">
+                    <h3>Happy Hour</h3>
+                    <p>Compra una cerveza y llévate la segunda a mitad de precio.</p>
+                    <p class="promo-fecha">Válido: Viernes, 17:00 - 19:00</p>
+                </div>
+
+                <div class="promo-card" id="promo5">
+                    <h3>Descuento por Compra Mayor</h3>
+                    <p>10% de descuento en compras mayores a $5.000.</p>
+                    <p class="promo-fecha">Válido: Todos los días</p>
+                </div>
+
+                <div class="promo-card" id="promo6">
+                    <h3>Promoción de Cumpleaños</h3>
+                    <p>Un postre gratis en tu cumpleaños.</p>
+                    <p class="promo-fecha">Válido: Presentando documento de identidad</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>&copy; 2025 Kiosco Don Pepe</p>
+        </div>
+    </footer>
+
+    <script>
+        // Si el CSS externo hace el header `position: fixed`, este script asegura
+        // que el contenido principal no quede oculto por el header.
+        function ajustarPaddingBodyPorHeader() {
+            const header = document.querySelector('.site-header');
+            if (!header) return;
+            const altura = header.getBoundingClientRect().height || 0;
+            document.body.style.paddingTop = altura + 'px';
+        }
+        window.addEventListener('load', ajustarPaddingBodyPorHeader);
+        window.addEventListener('resize', ajustarPaddingBodyPorHeader);
+    </script>
+    <script src="./js/main.js"></script>
+</body>
+</html>
